@@ -1,0 +1,9 @@
+data/
+.venv/*
+!.venv/data/
+.venv/data/*
+!.venv/data/unsupervised.py
+!.venv/data/reinforcement.py
+!.venv/data/hybrid.py
+__pycache__/
+*.py[cod]

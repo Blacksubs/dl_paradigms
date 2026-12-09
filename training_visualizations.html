@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training Results — Four Learning Approaches</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+      color: #17233b;
+      background: #f3f6fb;
+    }
+
+    body { margin: 0; }
+    main { max-width: 1150px; margin: auto; padding: 28px 20px 48px; }
+    header {
+      padding: 24px 28px;
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(125deg, #182d57, #315db5);
+    }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); }
+    header p { margin: 8px 0 0; color: #e0e9ff; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+    article {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid #dce4ef;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 3px 12px #20375b08;
+    }
+    h2 { margin: 0 0 8px; font-size: 19px; }
+    .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    img { display: block; width: 100%; height: auto; }
+    .single img { grid-column: 1 / -1; }
+    .caption { margin: 8px 0 0; color: #62708a; font-size: 12px; }
+    .note { margin-top: 18px; color: #62708a; font-size: 13px; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      .charts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Training Results</h1>
+      <p>Visual comparison of the four learning approaches from the completed training run.</p>
+    </header>
+    <div class="grid">
+      <article>
+        <h2>1. Supervised — MNIST</h2>
+        <div class="charts">
+          <img src="plots/supervised_loss.svg" alt="Supervised MNIST training loss by epoch">
+          <img src="plots/supervised_accuracy.svg" alt="Supervised MNIST training accuracy by epoch">
+        </div>
+        <p class="caption">Training loss decreased from 0.4255 to 0.2372; training accuracy increased from 88.02% to 93.04%.</p>
+      </article>
+      <article class="single">
+        <h2>2. Unsupervised — Fashion-MNIST</h2>
+        <div class="charts">
+          <img src="plots/unsupervised_reconstruction_mse.svg" alt="Fashion-MNIST autoencoder reconstruction MSE by epoch">
+        </div>
+        <p class="caption">Reconstruction MSE decreased from 0.0368 to 0.0193.</p>
+      </article>
+      <article class="single">
+        <h2>3. Reinforcement — CartPole</h2>
+        <div class="charts">
+          <img src="plots/reinforcement_checkpoint_rewards.svg" alt="CartPole DQN reward at episodes 40, 80 and 120">
+        </div>
+        <p class="caption">Logged episode rewards: 62 at episode 40, 299 at episode 80, and 168 at episode 120. These are individual episodes, not averages.</p>
+      </article>
+      <article class="single">
+        <h2>4. Hybrid — MNIST</h2>
+        <div class="charts">
+          <img src="plots/hybrid_training_losses.svg" alt="Hybrid MNIST total, generative and discriminative losses by epoch">
+        </div>
+        <p class="caption">Total loss decreased from 0.7292 to 0.4148 across the two epochs.</p>
+      </article>
+    </div>
+    <p class="note">These are training results, not held-out evaluation metrics. Running the scripts again regenerates the plots; the reinforcement script then charts every episode and its rolling 10-episode average.</p>
+  </main>
+</body>
+</html>

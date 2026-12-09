@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Learning Approaches ? Full Report</title>
+<style>
+:root { color: #17233b; font: 10pt/1.45 "Segoe UI", Arial, sans-serif; background: #f3f6fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1100px; margin: auto; padding: 28px; }
+header { color: white; background: linear-gradient(125deg,#182d57,#315db5); border-radius: 16px; padding: 30px; }
+h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 9px; }
+h2 { font-size: 19pt; margin: 26px 0 12px; }
+h3 { font-size: 13pt; margin: 0 0 6px; }
+p { margin: 5px 0 10px; }
+.subtle { color: #62708a; }
+.pills { margin-top: 16px; }
+.pill { display: inline-block; border: 1px solid #ffffff66; border-radius: 20px; padding: 4px 10px; margin: 3px 4px 0 0; font-size: 9pt; }
+.summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 16px 0; }
+.metric-card, article, .note { background: white; border: 1px solid #dce4ef; border-radius: 12px; padding: 14px; }
+.metric-card strong { display: block; font-size: 17pt; }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { font-size: 8.5pt; color: #62708a; margin-top: 5px; }
+table { width: 100%; border-collapse: collapse; background: white; font-size: 9pt; }
+th,td { border: 1px solid #dce4ef; padding: 8px; text-align: left; vertical-align: top; }
+th { background: #eaf0f9; }
+.code-page { page-break-before: always; break-before: page; }
+.source-path { color: #62708a; font-size: 9pt; }
+pre { margin: 8px 0 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fb; border: 1px solid #dce4ef; border-radius: 8px; font: 7.2pt/1.28 Consolas,"Courier New",monospace; }
+code { font-family: Consolas,"Courier New",monospace; }
+.note { margin-top: 12px; }
+footer { margin-top: 20px; color: #62708a; font-size: 8pt; }
+@page { size: A4; margin: 14mm 13mm; }
+@media print {
+  :root { background: white; }
+  main { max-width: none; padding: 0; }
+  header, article, .metric-card, .note { box-shadow: none; }
+  header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .metric-card, article, .note, table, figure { break-inside: avoid; }
+  pre { background: #f5f7fb; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@media screen and (max-width: 700px) { .summary,.grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body><main>
+<header>
+  <h1>Four Learning Approaches</h1>
+  <p>Full report: methods, recorded training outcomes, visualizations, and complete current Python source.</p>
+  <div class="pills"><span class="pill">Run date: 2026-12-09</span><span class="pill">Device: CPU</span><span class="pill">Training scripts completed successfully</span></div>
+</header>
+<section>
+<h2>Executive summary</h2>
+<p>This report consolidates four demonstrations: supervised classification, unsupervised reconstruction, reinforcement learning, and a hybrid generative/classification model. MNIST and Fashion-MNIST are loaded with <code>download=True</code>; CartPole-v1 supplies the reinforcement environment.</p>
+<div class="summary">
+  <div class="metric-card"><span>Supervised ? epoch 2</span><strong>93.04%</strong><span>training accuracy</span></div>
+  <div class="metric-card"><span>Unsupervised ? epoch 2</span><strong>0.0193</strong><span>reconstruction MSE</span></div>
+  <div class="metric-card"><span>Reinforcement ? episode 120</span><strong>168</strong><span>episode reward</span></div>
+  <div class="metric-card"><span>Hybrid ? epoch 2</span><strong>0.4148</strong><span>combined training loss</span></div>
+</div>
+</section>
+<section>
+<h2>Four learning approaches</h2>
+<div class="grid">
+<article><h3>1. Supervised learning ? MNIST</h3><p>An MLP learns from labeled handwritten-digit images. Cross-entropy measures classification error; Adam updates model weights. The run trained for two epochs with batches of 128.</p></article>
+<article><h3>2. Unsupervised learning ? Fashion-MNIST</h3><p>An autoencoder learns a compact representation and reconstructs each image without using its class label. Mean squared reconstruction error is the training metric; the run used two epochs.</p></article>
+<article><h3>3. Reinforcement learning ? CartPole-v1</h3><p>A DQN learns actions by interacting with CartPole. Epsilon-greedy exploration and replay memory are used; the run lasted 120 episodes. Logged rewards are individual episodes at checkpoints.</p></article>
+<article><h3>4. Hybrid learning ? MNIST</h3><p>A VAE-style generative model is combined with a classifier. Every image contributes to reconstruction/KL loss while 10 examples per 100-image batch contribute to classification loss. The run used two epochs.</p></article>
+</div>
+</section>
+<section>
+<h2>Training results</h2>
+<table>
+<thead><tr><th>Approach</th><th>Metric</th><th>Epoch / checkpoint 1</th><th>Epoch / checkpoint 2</th><th>Observation</th></tr></thead>
+<tbody>
+<tr><td>Supervised</td><td>Cross-entropy loss</td><td>0.4255</td><td>0.2372</td><td>Decreased</td></tr>
+<tr><td>Supervised</td><td>Training accuracy</td><td>88.02%</td><td>93.04%</td><td>Increased</td></tr>
+<tr><td>Unsupervised</td><td>Reconstruction MSE</td><td>0.0368</td><td>0.0193</td><td>Decreased</td></tr>
+<tr><td>Reinforcement</td><td>Episode reward</td><td>Ep. 40: 62</td><td>Ep. 80: 299; Ep. 120: 168</td><td>Stochastic; not smoothed</td></tr>
+<tr><td>Hybrid</td><td>Total loss</td><td>0.7292</td><td>0.4148</td><td>Decreased</td></tr>
+<tr><td>Hybrid</td><td>Generative / discriminative</td><td>0.2050 / 0.5242</td><td>0.1498 / 0.2651</td><td>Both components decreased</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2>Training visualizations</h2>
+<div class="grid">
+<figure><img src="plots/supervised_loss.svg" alt="Supervised MNIST loss"><figcaption>Supervised MNIST: epoch training loss.</figcaption></figure>
+<figure><img src="plots/supervised_accuracy.svg" alt="Supervised MNIST accuracy"><figcaption>Supervised MNIST: epoch training accuracy.</figcaption></figure>
+<figure><img src="plots/unsupervised_reconstruction_mse.svg" alt="Fashion-MNIST reconstruction MSE"><figcaption>Unsupervised Fashion-MNIST: reconstruction MSE.</figcaption></figure>
+<figure><img src="plots/reinforcement_checkpoint_rewards.svg" alt="CartPole checkpoint rewards"><figcaption>Reinforcement CartPole: reward at the logged episode checkpoints.</figcaption></figure>
+<figure><img src="plots/hybrid_training_losses.svg" alt="Hybrid MNIST losses"><figcaption>Hybrid MNIST: total, generative, and discriminative losses.</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Interpretation and limitations</h2>
+<div class="note">
+<ul>
+<li>All four scripts completed successfully in the recorded sequential CPU run. The supervised accuracy is training accuracy, not a held-out test score.</li>
+<li>Reconstruction MSE and hybrid losses are training metrics; they do not establish test-set performance or image quality on their own.</li>
+<li>CartPole rewards vary between runs. The logged values are single episodes, so the change from 299 at episode 80 to 168 at episode 120 is not a smoothed trend.</li>
+<li>Training was brief (two epochs or 120 episodes) and uses unseeded randomness; results can differ on rerun.</li>
+<li>The four source scripts now save SVG charts after training. The shared visualization helper is included in the appendix because the scripts import it.</li>
+</ul>
+</div>
+</section>
+<section class="code-page"><h2>1. Supervised learning ? MNIST MLP</h2><p class="source-path">Source: supervised.py</p><pre><code>from pathlib import Path
+
+import random
+from collections import deque
+import gymnasium as gym
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torch.optim as optim
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+from visualization import save_line_chart
+
+# Automatic hardware acceleration detection (NVIDIA CUDA, Apple Silicon MPS, or CPU)
+if torch.cuda.is_available():
+    DEVICE = torch.device(&quot;cuda&quot;)
+elif torch.backends.mps.is_available():
+    DEVICE = torch.device(&quot;mps&quot;)
+else:
+    DEVICE = torch.device(&quot;cpu&quot;)
+
+print(f&quot;Running on device: {DEVICE}\n&quot; + &quot;=&quot; * 45)
+
+
+# ==========================================
+# 1. SUPERVISED LEARNING (MLP on MNIST)
+# ==========================================
+def run_supervised():
+    print(&quot;\n--- 1. Supervised Learning (MNIST) ---&quot;)
+    transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.5,), (0.5,))])
+    train_data = datasets.MNIST(root=&quot;./data&quot;, train=True, download=True, transform=transform)
+    train_loader = DataLoader(train_data, batch_size=128, shuffle=True)
+
+    model = nn.Sequential(
+        nn.Flatten(),
+        nn.Linear(28 * 28, 128),
+        nn.ReLU(),
+        nn.Linear(128, 10)
+    ).to(DEVICE)
+
+    criterion = nn.CrossEntropyLoss()
+    optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
+    epoch_losses = []
+    epoch_accuracies = []
+    for epoch in range(2):
+        epoch_loss = 0.0
+        correct, total = 0, 0
+        for x, y in train_loader:
+            x, y = x.to(DEVICE), y.to(DEVICE)
+            optimizer.zero_grad()
+            logits = model(x)
+            loss = criterion(logits, y)
+            loss.backward()
+            optimizer.step()
+
+            correct += (logits.argmax(dim=1) == y).sum().item()
+            total += y.size(0)
+            epoch_loss += loss.item() * y.size(0)
+        print(
+            f&quot;Epoch {epoch + 1}/2 | Loss: {epoch_loss / total:.4f} | &quot;
+            f&quot;Accuracy: {correct / total:.2%}&quot;
+        )
+        epoch_losses.append(epoch_loss / total)
+        epoch_accuracies.append(correct / total * 100)
+
+    epochs = list(range(1, len(epoch_losses) + 1))
+    chart_dir = Path(__file__).resolve().parent / &quot;plots&quot;
+    loss_chart = save_line_chart(
+        &quot;supervised_loss.svg&quot;,
+        &quot;Supervised MNIST Training Loss&quot;,
+        &quot;Epoch&quot;,
+        &quot;Cross-entropy loss&quot;,
+        epochs,
+        {&quot;Training loss&quot;: epoch_losses},
+        chart_dir,
+    )
+    accuracy_chart = save_line_chart(
+        &quot;supervised_accuracy.svg&quot;,
+        &quot;Supervised MNIST Training Accuracy&quot;,
+        &quot;Epoch&quot;,
+        &quot;Accuracy (%)&quot;,
+        epochs,
+        {&quot;Training accuracy&quot;: epoch_accuracies},
+        chart_dir,
+    )
+    print(f&quot;Saved charts: {loss_chart} and {accuracy_chart}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    run_supervised()</code></pre></section>
+<section class="code-page"><h2>2. Unsupervised learning ? Fashion-MNIST autoencoder</h2><p class="source-path">Source: .venv\data\unsupervised.py</p><pre><code>from pathlib import Path
+import sys
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(WORKSPACE_ROOT))
+from visualization import save_line_chart
+
+
+if torch.cuda.is_available():
+    DEVICE = torch.device(&quot;cuda&quot;)
+elif torch.backends.mps.is_available():
+    DEVICE = torch.device(&quot;mps&quot;)
+else:
+    DEVICE = torch.device(&quot;cpu&quot;)
+
+
+# ==========================================
+# 2. UNSUPERVISED LEARNING (Autoencoder on Fashion-MNIST)
+# ==========================================
+def run_unsupervised():
+    print(&quot;\n--- 2. Unsupervised Learning (Fashion-MNIST) ---&quot;)
+    train_data = datasets.FashionMNIST(
+        root=&quot;./data&quot;,
+        train=True,
+        download=True,
+        transform=transforms.ToTensor(),
+    )
+    train_loader = DataLoader(train_data, batch_size=128, shuffle=True)
+
+    class Autoencoder(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.encoder = nn.Sequential(nn.Flatten(), nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 16))
+            self.decoder = nn.Sequential(nn.Linear(16, 128), nn.ReLU(), nn.Linear(128, 784), nn.Sigmoid())
+
+        def forward(self, x):
+            return self.decoder(self.encoder(x)).view(-1, 1, 28, 28)
+
+    model = Autoencoder().to(DEVICE)
+    criterion = nn.MSELoss()
+    optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
+    epoch_losses = []
+    for epoch in range(2):
+        total_loss = 0.0
+        total_examples = 0
+        for x, _ in train_loader:  # Labels discarded
+            x = x.to(DEVICE)
+            optimizer.zero_grad()
+            loss = criterion(model(x), x)
+            loss.backward()
+            optimizer.step()
+            batch_size = x.size(0)
+            total_loss += loss.item() * batch_size
+            total_examples += batch_size
+        print(
+            f&quot;Epoch {epoch + 1}/2 | Reconstruction MSE: &quot;
+            f&quot;{total_loss / total_examples:.4f}&quot;
+        )
+        epoch_losses.append(total_loss / total_examples)
+
+    chart_path = save_line_chart(
+        &quot;unsupervised_reconstruction_mse.svg&quot;,
+        &quot;Fashion-MNIST Autoencoder Reconstruction Loss&quot;,
+        &quot;Epoch&quot;,
+        &quot;Mean squared error&quot;,
+        list(range(1, len(epoch_losses) + 1)),
+        {&quot;Reconstruction MSE&quot;: epoch_losses},
+        WORKSPACE_ROOT / &quot;plots&quot;,
+    )
+    print(f&quot;Saved chart: {chart_path}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_unsupervised()</code></pre></section>
+<section class="code-page"><h2>3. Reinforcement learning ? CartPole DQN</h2><p class="source-path">Source: .venv\data\reinforcement.py</p><pre><code>import random
+from collections import deque
+from pathlib import Path
+import sys
+
+import gymnasium as gym
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(WORKSPACE_ROOT))
+from visualization import save_line_chart
+
+
+# ==========================================
+# 3. REINFORCEMENT LEARNING (DQN on CartPole-v1)
+# ==========================================
+def run_reinforcement():
+    print(&quot;\n--- 3. Reinforcement Learning (CartPole-v1) ---&quot;)
+    env = gym.make(&quot;CartPole-v1&quot;)
+    q_net = nn.Sequential(
+        nn.Linear(env.observation_space.shape[0], 64),
+        nn.ReLU(),
+        nn.Linear(64, 64),
+        nn.ReLU(),
+        nn.Linear(64, env.action_space.n)
+    )
+    optimizer = optim.Adam(q_net.parameters(), lr=1e-3)
+    memory = deque(maxlen=5000)
+    gamma, epsilon = 0.99, 1.0
+    episode_rewards = []
+
+    for episode in range(120):
+        state, _ = env.reset()
+        total_reward, done = 0, False
+
+        while not done:
+            if random.random() &lt; epsilon:
+                action = env.action_space.sample()
+            else:
+                with torch.no_grad():
+                    action = q_net(torch.FloatTensor(state)).argmax().item()
+
+            next_state, reward, terminated, truncated, _ = env.step(action)
+            done = terminated or truncated
+            adj_reward = reward if not terminated else -10.0
+            memory.append((state, action, adj_reward, next_state, done))
+            state = next_state
+            total_reward += reward
+
+            if len(memory) &gt;= 64:
+                s_b, a_b, r_b, ns_b, d_b = zip(*random.sample(memory, 64))
+                s_b = torch.from_numpy(np.asarray(s_b, dtype=np.float32))
+                ns_b = torch.from_numpy(np.asarray(ns_b, dtype=np.float32))
+                a_b = torch.LongTensor(a_b).unsqueeze(1)
+                r_b, d_b = torch.FloatTensor(r_b), torch.FloatTensor(d_b)
+
+                q_vals = q_net(s_b).gather(1, a_b).squeeze()
+                with torch.no_grad():
+                    target_q = r_b + gamma * q_net(ns_b).max(1)[0] * (1 - d_b)
+
+                loss = nn.MSELoss()(q_vals, target_q)
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+
+        episode_rewards.append(total_reward)
+        epsilon = max(0.05, epsilon * 0.97)
+        if (episode + 1) % 40 == 0:
+            print(f&quot;Episode {episode+1}/120 | Reward: {total_reward:.0f} | Epsilon: {epsilon:.2f}&quot;)
+    env.close()
+
+    window = 10
+    moving_average = [
+        sum(episode_rewards[max(0, index - window + 1):index + 1])
+        / len(episode_rewards[max(0, index - window + 1):index + 1])
+        for index in range(len(episode_rewards))
+    ]
+    chart_path = save_line_chart(
+        &quot;reinforcement_episode_rewards.svg&quot;,
+        &quot;CartPole DQN Episode Rewards&quot;,
+        &quot;Episode&quot;,
+        &quot;Reward&quot;,
+        list(range(1, len(episode_rewards) + 1)),
+        {&quot;Episode reward&quot;: episode_rewards, &quot;10-episode average&quot;: moving_average},
+        WORKSPACE_ROOT / &quot;plots&quot;,
+    )
+    print(f&quot;Saved chart: {chart_path}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_reinforcement()</code></pre></section>
+<section class="code-page"><h2>4. Hybrid learning ? semi-supervised MNIST VAE</h2><p class="source-path">Source: .venv\data\hybrid.py</p><pre><code>from pathlib import Path
+import sys
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torch.optim as optim
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+
+WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(WORKSPACE_ROOT))
+from visualization import save_line_chart
+
+
+if torch.cuda.is_available():
+    DEVICE = torch.device(&quot;cuda&quot;)
+elif torch.backends.mps.is_available():
+    DEVICE = torch.device(&quot;mps&quot;)
+else:
+    DEVICE = torch.device(&quot;cpu&quot;)
+
+
+# ==========================================
+# 4. HYBRID LEARNING (Semi-Supervised VAE on MNIST)
+# ==========================================
+def run_hybrid():
+    print(&quot;\n--- 4. Hybrid Learning (Semi-Supervised VAE on MNIST) ---&quot;)
+    train_data = datasets.MNIST(
+        root=&quot;./data&quot;,
+        train=True,
+        download=True,
+        transform=transforms.ToTensor(),
+    )
+    train_loader = DataLoader(train_data, batch_size=100, shuffle=True)
+
+    class HybridVAE(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.encoder = nn.Sequential(nn.Flatten(), nn.Linear(784, 256), nn.ReLU())
+            self.fc_mu = nn.Linear(256, 20)
+            self.fc_logvar = nn.Linear(256, 20)
+            self.decoder = nn.Sequential(nn.Linear(20, 256), nn.ReLU(), nn.Linear(256, 784), nn.Sigmoid())
+            self.classifier = nn.Linear(256, 10)
+
+        def forward(self, x):
+            h = self.encoder(x)
+            logits = self.classifier(h)
+            mu, logvar = self.fc_mu(h), self.fc_logvar(h)
+            z = mu + torch.exp(0.5 * logvar) * torch.randn_like(logvar)
+            return logits, self.decoder(z).view(-1, 1, 28, 28), mu, logvar
+
+    model = HybridVAE().to(DEVICE)
+    optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
+    total_losses = []
+    gen_losses = []
+    disc_losses = []
+    for epoch in range(2):
+        epoch_total_loss = 0.0
+        epoch_gen_loss = 0.0
+        epoch_disc_loss = 0.0
+        total_examples = 0
+        for x, y in train_loader:
+            x, y = x.to(DEVICE), y.to(DEVICE)
+            optimizer.zero_grad()
+            logits, x_recon, mu, logvar = model(x)
+
+            # Generative loss (100% of batch) + Discriminative loss (10% labeled subset)
+            gen_loss = F.binary_cross_entropy(x_recon, x) - 0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp()) * 0.01
+            disc_loss = F.cross_entropy(logits[:10], y[:10])
+            total_loss = gen_loss + disc_loss
+
+            total_loss.backward()
+            optimizer.step()
+
+            batch_size = x.size(0)
+            epoch_total_loss += total_loss.item() * batch_size
+            epoch_gen_loss += gen_loss.item() * batch_size
+            epoch_disc_loss += disc_loss.item() * batch_size
+            total_examples += batch_size
+
+        print(
+            f&quot;Epoch {epoch + 1}/2 | &quot;
+            f&quot;Total: {epoch_total_loss / total_examples:.4f} &quot;
+            f&quot;(Gen: {epoch_gen_loss / total_examples:.4f}, &quot;
+            f&quot;Disc: {epoch_disc_loss / total_examples:.4f})&quot;
+        )
+        total_losses.append(epoch_total_loss / total_examples)
+        gen_losses.append(epoch_gen_loss / total_examples)
+        disc_losses.append(epoch_disc_loss / total_examples)
+
+    chart_path = save_line_chart(
+        &quot;hybrid_training_losses.svg&quot;,
+        &quot;Hybrid MNIST Training Losses&quot;,
+        &quot;Epoch&quot;,
+        &quot;Loss&quot;,
+        list(range(1, len(total_losses) + 1)),
+        {
+            &quot;Total loss&quot;: total_losses,
+            &quot;Generative loss&quot;: gen_losses,
+            &quot;Discriminative loss&quot;: disc_losses,
+        },
+        WORKSPACE_ROOT / &quot;plots&quot;,
+    )
+    print(f&quot;Saved chart: {chart_path}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    run_hybrid()</code></pre></section>
+<section class="code-page"><h2>Appendix. Shared SVG visualization helper</h2><p class="source-path">Source: visualization.py</p><pre><code>from __future__ import annotations
+
+import html
+import math
+from collections.abc import Sequence
+from pathlib import Path
+
+
+COLORS = (&quot;#4263eb&quot;, &quot;#0c9b8e&quot;, &quot;#e58b24&quot;, &quot;#8557d3&quot;)
+
+
+def save_line_chart(
+    filename: str,
+    title: str,
+    x_label: str,
+    y_label: str,
+    x_values: Sequence[float],
+    series: dict[str, Sequence[float]],
+    output_dir: Path,
+) -&gt; Path:
+    if not x_values:
+        raise ValueError(&quot;A chart requires at least one x value.&quot;)
+    if not series:
+        raise ValueError(&quot;A chart requires at least one data series.&quot;)
+    if any(len(values) != len(x_values) for values in series.values()):
+        raise ValueError(&quot;Each data series must match the number of x values.&quot;)
+
+    all_values = [value for values in series.values() for value in values]
+    if not all(math.isfinite(value) for value in all_values):
+        raise ValueError(&quot;Chart data must contain only finite numbers.&quot;)
+
+    width, height = 900, 520
+    left, right, top, bottom = 82, 32, 68, 112
+    plot_width = width - left - right
+    plot_height = height - top - bottom
+    y_min = min(0.0, min(all_values))
+    y_max = max(all_values)
+    if y_max &lt;= y_min:
+        y_max = y_min + 1.0
+    y_max += (y_max - y_min) * 0.06
+
+    def x_position(index: int) -&gt; float:
+        if len(x_values) == 1:
+            return left + plot_width / 2
+        return left + index * plot_width / (len(x_values) - 1)
+
+    def y_position(value: float) -&gt; float:
+        return top + (y_max - value) * plot_height / (y_max - y_min)
+
+    parts = [
+        &#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; &#x27;
+        f&#x27;width=&quot;{width}&quot; height=&quot;{height}&quot; viewBox=&quot;0 0 {width} {height}&quot; &#x27;
+        &#x27;role=&quot;img&quot;&gt;&#x27;,
+        f&#x27;&lt;title&gt;{html.escape(title)}&lt;/title&gt;&#x27;,
+        f&#x27;&lt;rect width=&quot;{width}&quot; height=&quot;{height}&quot; rx=&quot;16&quot; fill=&quot;#ffffff&quot;/&gt;&#x27;,
+        f&#x27;&lt;text x=&quot;{left}&quot; y=&quot;36&quot; fill=&quot;#17233b&quot; font-size=&quot;21&quot; &#x27;
+        f&#x27;font-family=&quot;Segoe UI,Arial,sans-serif&quot; font-weight=&quot;700&quot;&gt;&#x27;
+        f&#x27;{html.escape(title)}&lt;/text&gt;&#x27;,
+    ]
+
+    for tick in range(5):
+        fraction = tick / 4
+        y = top + fraction * plot_height
+        value = y_max - fraction * (y_max - y_min)
+        parts.extend(
+            [
+                f&#x27;&lt;line x1=&quot;{left}&quot; y1=&quot;{y:.1f}&quot; x2=&quot;{left + plot_width}&quot; &#x27;
+                f&#x27;y2=&quot;{y:.1f}&quot; stroke=&quot;#e5eaf2&quot; stroke-width=&quot;1&quot;/&gt;&#x27;,
+                f&#x27;&lt;text x=&quot;{left - 12}&quot; y=&quot;{y + 4:.1f}&quot; text-anchor=&quot;end&quot; &#x27;
+                &#x27;fill=&quot;#62708a&quot; font-size=&quot;12&quot; &#x27;
+                f&#x27;font-family=&quot;Segoe UI,Arial,sans-serif&quot;&gt;{value:.3g}&lt;/text&gt;&#x27;,
+            ]
+        )
+
+    parts.extend(
+        [
+            f&#x27;&lt;line x1=&quot;{left}&quot; y1=&quot;{top + plot_height}&quot; &#x27;
+            f&#x27;x2=&quot;{left + plot_width}&quot; y2=&quot;{top + plot_height}&quot; &#x27;
+            &#x27;stroke=&quot;#8290a8&quot; stroke-width=&quot;1.5&quot;/&gt;&#x27;,
+            f&#x27;&lt;line x1=&quot;{left}&quot; y1=&quot;{top}&quot; x2=&quot;{left}&quot; &#x27;
+            f&#x27;y2=&quot;{top + plot_height}&quot; stroke=&quot;#8290a8&quot; stroke-width=&quot;1.5&quot;/&gt;&#x27;,
+        ]
+    )
+
+    tick_count = min(6, len(x_values))
+    tick_indices = sorted(
+        {round(index * (len(x_values) - 1) / max(1, tick_count - 1))
+         for index in range(tick_count)}
+    )
+    for index in tick_indices:
+        x = x_position(index)
+        label = f&quot;{x_values[index]:g}&quot;
+        parts.append(
+            f&#x27;&lt;text x=&quot;{x:.1f}&quot; y=&quot;{top + plot_height + 22}&quot; &#x27;
+            &#x27;text-anchor=&quot;middle&quot; fill=&quot;#62708a&quot; font-size=&quot;12&quot; &#x27;
+            f&#x27;font-family=&quot;Segoe UI,Arial,sans-serif&quot;&gt;{html.escape(label)}&lt;/text&gt;&#x27;
+        )
+
+    parts.extend(
+        [
+            f&#x27;&lt;text x=&quot;{left + plot_width / 2:.1f}&quot; y=&quot;{height - 50}&quot; &#x27;
+            &#x27;text-anchor=&quot;middle&quot; fill=&quot;#34425e&quot; font-size=&quot;13&quot; &#x27;
+            f&#x27;font-family=&quot;Segoe UI,Arial,sans-serif&quot;&gt;{html.escape(x_label)}&lt;/text&gt;&#x27;,
+            f&#x27;&lt;text x=&quot;22&quot; y=&quot;{top + plot_height / 2:.1f}&quot; &#x27;
+            &#x27;text-anchor=&quot;middle&quot; fill=&quot;#34425e&quot; font-size=&quot;13&quot; &#x27;
+            &#x27;font-family=&quot;Segoe UI,Arial,sans-serif&quot; &#x27;
+            f&#x27;transform=&quot;rotate(-90 22 {top + plot_height / 2:.1f})&quot;&gt;&#x27;
+            f&#x27;{html.escape(y_label)}&lt;/text&gt;&#x27;,
+        ]
+    )
+
+    for series_index, (name, values) in enumerate(series.items()):
+        color = COLORS[series_index % len(COLORS)]
+        points = &quot; &quot;.join(
+            f&quot;{x_position(index):.1f},{y_position(value):.1f}&quot;
+            for index, value in enumerate(values)
+        )
+        parts.append(
+            f&#x27;&lt;polyline points=&quot;{points}&quot; fill=&quot;none&quot; stroke=&quot;{color}&quot; &#x27;
+            &#x27;stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&#x27;
+        )
+        if len(values) &lt;= 24:
+            for index, value in enumerate(values):
+                parts.append(
+                    f&#x27;&lt;circle cx=&quot;{x_position(index):.1f}&quot; &#x27;
+                    f&#x27;cy=&quot;{y_position(value):.1f}&quot; r=&quot;4&quot; fill=&quot;{color}&quot;/&gt;&#x27;
+                )
+
+        legend_x = left + series_index * 190
+        parts.extend(
+            [
+                f&#x27;&lt;line x1=&quot;{legend_x}&quot; y1=&quot;{height - 20}&quot; &#x27;
+                f&#x27;x2=&quot;{legend_x + 24}&quot; y2=&quot;{height - 20}&quot; &#x27;
+                f&#x27;stroke=&quot;{color}&quot; stroke-width=&quot;3&quot;/&gt;&#x27;,
+                f&#x27;&lt;text x=&quot;{legend_x + 31}&quot; y=&quot;{height - 16}&quot; &#x27;
+                &#x27;fill=&quot;#34425e&quot; font-size=&quot;12&quot; &#x27;
+                f&#x27;font-family=&quot;Segoe UI,Arial,sans-serif&quot;&gt;&#x27;
+                f&#x27;{html.escape(name)}&lt;/text&gt;&#x27;,
+            ]
+        )
+
+    parts.append(&quot;&lt;/svg&gt;&quot;)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / filename
+    output_path.write_text(&quot;\n&quot;.join(parts), encoding=&quot;utf-8&quot;)
+    return output_path
+</code></pre></section>
+<footer>Metrics are from the completed run on 2026-12-09. Source listings were read from the current workspace files when this report was generated.</footer>
+</main></body></html>
